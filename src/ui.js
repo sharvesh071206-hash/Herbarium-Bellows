@@ -125,21 +125,47 @@
   function renderPlayScreen(state) {
     const selected = state.bellows.find((b) => b.id === state.selectedBellowsId) || null;
     const levelTitle = state.currentLevelId === 1 ? "Level 1 · Glasshouse Apothecary" : "Level 2 · Grand Iron & Orchid Wing";
+    const hasSentries = state.sentries && state.sentries.length > 0;
+    const hasSpores = state.spores && state.spores.length > 0;
 
     const hearthsHtml = state.hearths.length
       ? state.hearths
-          .map(
-            (h) => `
+          .map((h) => {
+            const pct = Math.max(0, Math.min(100, ((h.temp - 25) / 95) * 100));
+            const minPct = Math.max(0, Math.min(100, ((h.minTemp - 25) / 95) * 100));
+            const maxPct = Math.max(0, Math.min(100, ((h.maxTemp - 25) / 95) * 100));
+            const statusText = h.status === "hot" ? "TOO HOT" : h.status === "cool" ? "COOL" : "STABLE";
+            return `
           <div class="hearth-row status-${h.status || "stable"}">
             <div class="hearth-row-top">
-              <span class="hearth-name">${h.label}</span>
+              <span class="hearth-name">🔥 ${h.label}</span>
               <span class="mono-num hearth-temp">${Math.round(h.temp)}°C</span>
             </div>
-            <div class="hearth-range">Target ${h.minTemp}°–${h.maxTemp}°C · <strong>${(h.status || "stable").toUpperCase()}</strong></div>
-          </div>`
-          )
+            <div class="mini-temp-track">
+              <div class="mini-temp-safe" style="left:${minPct}%;width:${maxPct - minPct}%"></div>
+              <div class="mini-temp-marker" style="left:${pct}%"></div>
+            </div>
+            <div class="hearth-range">Target ${h.minTemp}°–${h.maxTemp}°C · <strong>${statusText}</strong></div>
+          </div>`;
+          })
           .join("")
       : `<div class="empty-hint">Conservatory hearths initializing...</div>`;
+
+    const bellowsPills = state.bellows
+      .map(
+        (b) =>
+          `<button class="bellows-chip ${b.id === state.selectedBellowsId ? "active" : ""}" data-select-bellows="${b.id}">#${b.number}</button>`
+      )
+      .join("");
+
+    let warningBanner = "";
+    if (state.hud.sentryState === "alert") {
+      warningBanner = `<div class="hud-warning danger">⚠ Sentry Alert Critical! Pause bellows actions.</div>`;
+    } else if (state.hud.sentryState === "suspicious") {
+      warningBanner = `<div class="hud-warning warn">⚠ Sentry Listening — let noise settle.</div>`;
+    } else if (state.hud.sporeActivity >= 35) {
+      warningBanner = `<div class="hud-warning spore">✦ Spores Choking Conduit (${state.hud.sporeActivity}%)</div>`;
+    }
 
     return `
       <div class="play-layout">
@@ -147,21 +173,21 @@
           <div class="top-left">
             <span class="level-pill">${levelTitle}</span>
             <div class="stability-group">
-              <span class="hud-label">Stability</span>
+              <span class="hud-label">🌿 Stability</span>
               <div class="meter-track"><div class="meter-fill meter-emerald" style="width:${Math.min(100, Math.round(state.hud.stabilityProgress))}%"></div></div>
               <span class="mono-num hud-val">${Math.round(state.hud.stabilityProgress)}%</span>
             </div>
           </div>
           <div class="top-right">
             <div class="indicator-pill sentry-${state.hud.sentryState}">
-              <span class="hud-label">Sentry Alert</span>
+              <span class="hud-label">👁 Sentry</span>
               <div class="meter-track small"><div class="meter-fill meter-amber" style="width:${Math.min(100, Math.round(state.hud.sentryAlert))}%"></div></div>
-              <span class="mono-num hud-val">${Math.round(state.hud.sentryAlert)}%</span>
+              <span class="mono-num hud-val">${hasSentries ? `${Math.round(state.hud.sentryAlert)}%` : "OFF"}</span>
             </div>
             <div class="indicator-pill spore-pill">
-              <span class="hud-label">Spore Drift</span>
+              <span class="hud-label">✦ Spores</span>
               <div class="meter-track small"><div class="meter-fill meter-violet" style="width:${Math.min(100, Math.round(state.hud.sporeActivity))}%"></div></div>
-              <span class="mono-num hud-val">${Math.round(state.hud.sporeActivity)}%</span>
+              <span class="mono-num hud-val">${hasSpores ? `${Math.round(state.hud.sporeActivity)}%` : "OFF"}</span>
             </div>
             <button class="btn btn-compact" id="btn-back-title">Title</button>
           </div>
@@ -169,18 +195,21 @@
 
         <aside class="side-panel glass-panel brass-panel">
           <div class="panel-title title-serif">Hearths &amp; Bellows</div>
+          ${warningBanner}
           <div class="panel-section">
             <div class="section-label">FORGE HEARTHS</div>
             <div class="hearth-list">${hearthsHtml}</div>
           </div>
           <div class="panel-section">
-            <div class="section-label">SELECTED BELLOWS</div>
+            <div class="section-label">BELLOWS CONTROL</div>
+            <div class="bellows-chip-row">${bellowsPills}</div>
             ${
               selected
                 ? `<div class="selected-box">
-                    <div class="selected-name">${selected.label}</div>
+                    <div class="selected-name">#${selected.number} ${selected.label}</div>
                     <div class="selected-meta">Pressure: <span class="mono-num">${Math.round(selected.pressure)}%</span></div>
-                    <div class="selected-meta">Target: <span class="mono-num">${selected.currentTargetLabel || "—"}</span></div>
+                    <div class="meter-track full"><div class="meter-fill meter-amber" style="width:${Math.round(selected.pressure)}%"></div></div>
+                    <div class="selected-meta">Aim: <span class="mono-num">${selected.currentTargetLabel || "—"}</span></div>
                    </div>`
                 : `<div class="empty-hint">Click a bellows on the conservatory map to inspect and adjust it.</div>`
             }
@@ -221,6 +250,15 @@
     bindAction("btn-press-down", () => HB.actions && HB.actions.adjustPressure(-10));
     bindAction("btn-press-up", () => HB.actions && HB.actions.adjustPressure(10));
     bindAction("btn-pulse-air", () => HB.actions && HB.actions.pulseBellows());
+
+    overlayEl.querySelectorAll("[data-select-bellows]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const id = el.getAttribute("data-select-bellows");
+        if (HB.actions) {
+          HB.actions.selectBellows(id);
+        }
+      });
+    });
   }
 
   HB.ui = {
