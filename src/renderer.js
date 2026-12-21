@@ -354,6 +354,75 @@
     });
   }
 
+  function drawSentries(ctx, state) {
+    const { colors } = HB.THEME;
+    if (!state.sentries || state.sentries.length === 0) {
+      return;
+    }
+    const alertState = state.hud.sentryState;
+    const ringColor =
+      alertState === "alert"
+        ? colors.hotCrimson
+        : alertState === "suspicious"
+        ? colors.forgeAmber
+        : "rgba(178, 218, 192, 0.25)";
+
+    state.sentries.forEach((s) => {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+
+      // Acoustic listening radius
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = alertState === "calm" ? 1.2 : 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, s.hearingRadius || 120, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Sentry automaton body
+      ctx.fillStyle = "#20382e";
+      ctx.strokeStyle = alertState === "alert" ? colors.hotCrimson : colors.brass;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Acoustic brass ear-fins
+      const facing = s.dir >= 0 ? 1 : -1;
+      ctx.fillStyle = colors.brassBright;
+      ctx.beginPath();
+      ctx.moveTo(facing * 12, -8);
+      ctx.lineTo(facing * 24, 0);
+      ctx.lineTo(facing * 12, 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Lantern eye
+      ctx.fillStyle = alertState === "alert" ? colors.hotCrimson : colors.forgeAmber;
+      ctx.beginPath();
+      ctx.arc(facing * 6, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warning badge when suspicious or alert
+      if (alertState !== "calm") {
+        const badgeText = alertState === "alert" ? "!" : "?";
+        ctx.fillStyle = alertState === "alert" ? colors.hotCrimson : colors.forgeAmber;
+        ctx.beginPath();
+        ctx.arc(0, -28, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#08120e";
+        ctx.font = "800 13px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, 0, -27.5);
+      }
+
+      ctx.restore();
+    });
+  }
+
   function drawFeedbackEvents(ctx, state) {
     const { colors } = HB.THEME;
     state.feedbackEvents.forEach((ev) => {
@@ -477,6 +546,7 @@
     drawAirNetwork(ctx, state);
     drawHearths(ctx, state);
     drawBellows(ctx, state);
+    drawSentries(ctx, state);
     drawFeedbackEvents(ctx, state);
   }
 

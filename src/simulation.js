@@ -45,6 +45,36 @@
     });
   }
 
+  function updateSentries(state, dt) {
+    if (!state.sentries || state.sentries.length === 0) {
+      state.hud.sentryAlert = 0;
+      state.hud.sentryState = "calm";
+      return;
+    }
+
+    state.sentries.forEach((s) => {
+      s.x += (s.dir || 1) * (s.speed || 58) * dt;
+      if (s.x >= s.maxX) {
+        s.x = s.maxX;
+        s.dir = -1;
+      } else if (s.x <= s.minX) {
+        s.x = s.minX;
+        s.dir = 1;
+      }
+    });
+
+    // Decay alert when conservatory is quiet
+    state.hud.sentryAlert = Math.max(0, state.hud.sentryAlert - 7.5 * dt);
+
+    if (state.hud.sentryAlert >= 80) {
+      state.hud.sentryState = "alert";
+    } else if (state.hud.sentryAlert >= 45) {
+      state.hud.sentryState = "suspicious";
+    } else {
+      state.hud.sentryState = "calm";
+    }
+  }
+
   function updateFeedbackEvents(state, dt) {
     state.feedbackEvents = state.feedbackEvents.filter((ev) => {
       ev.ttl -= dt;
@@ -78,6 +108,7 @@
       }
       updateAirNetwork(state, dt);
       updateHearths(state, dt);
+      updateSentries(state, dt);
       updateFeedbackEvents(state, dt);
     }
   };
