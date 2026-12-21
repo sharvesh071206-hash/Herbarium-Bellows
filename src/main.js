@@ -36,6 +36,9 @@
     }
     ctx = canvas.getContext("2d");
     HB.ui.init();
+    if (HB.input) {
+      HB.input.init(canvas);
+    }
     global.requestAnimationFrame(tick);
   }
 

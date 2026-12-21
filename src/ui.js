@@ -192,7 +192,8 @@
             <button class="btn btn-compact" id="btn-rot-left" ${selected ? "" : "disabled"}>Rotate Left (Q)</button>
             <button class="btn btn-compact" id="btn-rot-right" ${selected ? "" : "disabled"}>Rotate Right (E)</button>
             <button class="btn btn-compact" id="btn-press-down" ${selected ? "" : "disabled"}>Pressure - (S)</button>
-            <button class="btn btn-compact btn-amber" id="btn-press-up" ${selected ? "" : "disabled"}>Pressure + (W)</button>
+            <button class="btn btn-compact" id="btn-press-up" ${selected ? "" : "disabled"}>Pressure + (W)</button>
+            <button class="btn btn-compact btn-amber" id="btn-pulse-air" ${selected ? "" : "disabled"}>Pump Air (Space)</button>
           </div>
           <div class="bottom-hint">Click bellows or press 1–4 to select · Space to pulse air</div>
         </footer>
@@ -207,6 +208,19 @@
         state.screen = "title";
       });
     }
+
+    const bindAction = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("click", fn);
+      }
+    };
+
+    bindAction("btn-rot-left", () => HB.actions && HB.actions.rotateBellows(-1));
+    bindAction("btn-rot-right", () => HB.actions && HB.actions.rotateBellows(1));
+    bindAction("btn-press-down", () => HB.actions && HB.actions.adjustPressure(-10));
+    bindAction("btn-press-up", () => HB.actions && HB.actions.adjustPressure(10));
+    bindAction("btn-pulse-air", () => HB.actions && HB.actions.pulseBellows());
   }
 
   HB.ui = {
