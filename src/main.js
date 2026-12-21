@@ -11,6 +11,9 @@
     HB.levels.load(levelId);
     HB.state.screen = "playing";
     HB.state.showControlsModal = false;
+    if (HB.ui) {
+      HB.ui.render(HB.state);
+    }
   };
 
   function tick(timestamp) {

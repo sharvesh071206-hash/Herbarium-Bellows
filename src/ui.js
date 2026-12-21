@@ -78,52 +78,6 @@
     `;
   }
 
-  function bindTitleEvents(state) {
-    const playBtn = document.getElementById("btn-play-game");
-    if (playBtn) {
-      playBtn.addEventListener("click", () => {
-        if (HB.startLevel) {
-          HB.startLevel(state.currentLevelId);
-        } else {
-          state.screen = "playing";
-        }
-      });
-    }
-
-    const controlsBtn = document.getElementById("btn-open-controls");
-    if (controlsBtn) {
-      controlsBtn.addEventListener("click", () => {
-        state.showControlsModal = true;
-      });
-    }
-
-    const closeBtn = document.getElementById("btn-close-controls");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => {
-        state.showControlsModal = false;
-      });
-    }
-
-    const backdrop = document.getElementById("controls-backdrop");
-    if (backdrop) {
-      backdrop.addEventListener("click", (e) => {
-        if (e.target === backdrop) {
-          state.showControlsModal = false;
-        }
-      });
-    }
-
-    overlayEl.querySelectorAll("[data-select-level]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const lvl = Number(el.getAttribute("data-select-level"));
-        if (lvl === 2 && !state.progress.level1Completed) {
-          return;
-        }
-        state.currentLevelId = lvl;
-      });
-    });
-  }
-
   function renderPlayScreen(state) {
     const selected = state.bellows.find((b) => b.id === state.selectedBellowsId) || null;
     const levelTitle = state.currentLevelId === 1 ? "Level 1 · Glasshouse Apothecary" : "Level 2 · Grand Iron & Orchid Wing";
@@ -274,74 +228,88 @@
     `;
   }
 
-  function bindEndEvents(state) {
-    const nextBtn = document.getElementById("btn-next-level");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        if (HB.startLevel) {
-          HB.startLevel(2);
-        }
-      });
-    }
-    const restartBtn = document.getElementById("btn-restart-end");
-    if (restartBtn) {
-      restartBtn.addEventListener("click", () => {
-        if (HB.startLevel) {
-          HB.startLevel(state.currentLevelId);
-        }
-      });
-    }
-    const titleBtn = document.getElementById("btn-title-end");
-    if (titleBtn) {
-      titleBtn.addEventListener("click", () => {
-        state.screen = "title";
-      });
-    }
-  }
-
-  function bindPlayEvents(state) {
-    const restartTop = document.getElementById("btn-restart-top");
-    if (restartTop) {
-      restartTop.addEventListener("click", () => {
-        if (HB.startLevel) {
-          HB.startLevel(state.currentLevelId);
-        }
-      });
-    }
-    const titleBtn = document.getElementById("btn-back-title");
-    if (titleBtn) {
-      titleBtn.addEventListener("click", () => {
-        state.screen = "title";
-      });
+  function handleOverlayClick(e) {
+    const state = HB.state;
+    const target = e.target.closest("button, [data-select-level], [data-select-bellows], #controls-backdrop");
+    if (!target) {
+      return;
     }
 
-    const bindAction = (id, fn) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("click", fn);
+    if (target.id === "btn-play-game") {
+      if (HB.startLevel) {
+        HB.startLevel(state.currentLevelId);
       }
-    };
-
-    bindAction("btn-rot-left", () => HB.actions && HB.actions.rotateBellows(-1));
-    bindAction("btn-rot-right", () => HB.actions && HB.actions.rotateBellows(1));
-    bindAction("btn-press-down", () => HB.actions && HB.actions.adjustPressure(-10));
-    bindAction("btn-press-up", () => HB.actions && HB.actions.adjustPressure(10));
-    bindAction("btn-pulse-air", () => HB.actions && HB.actions.pulseBellows());
-
-    overlayEl.querySelectorAll("[data-select-bellows]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const id = el.getAttribute("data-select-bellows");
-        if (HB.actions) {
-          HB.actions.selectBellows(id);
-        }
-      });
-    });
+      return;
+    }
+    if (target.id === "btn-open-controls") {
+      state.showControlsModal = true;
+      HB.ui.render(state);
+      return;
+    }
+    if (target.id === "btn-close-controls" || (target.id === "controls-backdrop" && e.target === target)) {
+      state.showControlsModal = false;
+      HB.ui.render(state);
+      return;
+    }
+    if (target.hasAttribute("data-select-level")) {
+      const lvl = Number(target.getAttribute("data-select-level"));
+      if (lvl === 2 && !state.progress.level1Completed) {
+        return;
+      }
+      state.currentLevelId = lvl;
+      HB.ui.render(state);
+      return;
+    }
+    if (target.id === "btn-next-level") {
+      if (HB.startLevel) {
+        HB.startLevel(2);
+      }
+      return;
+    }
+    if (target.id === "btn-restart-end" || target.id === "btn-restart-top") {
+      if (HB.startLevel) {
+        HB.startLevel(state.currentLevelId);
+      }
+      return;
+    }
+    if (target.id === "btn-title-end" || target.id === "btn-back-title") {
+      state.screen = "title";
+      HB.ui.render(state);
+      return;
+    }
+    if (target.id === "btn-rot-left") {
+      if (HB.actions) HB.actions.rotateBellows(-1);
+      return;
+    }
+    if (target.id === "btn-rot-right") {
+      if (HB.actions) HB.actions.rotateBellows(1);
+      return;
+    }
+    if (target.id === "btn-press-down") {
+      if (HB.actions) HB.actions.adjustPressure(-10);
+      return;
+    }
+    if (target.id === "btn-press-up") {
+      if (HB.actions) HB.actions.adjustPressure(10);
+      return;
+    }
+    if (target.id === "btn-pulse-air") {
+      if (HB.actions) HB.actions.pulseBellows();
+      return;
+    }
+    if (target.hasAttribute("data-select-bellows")) {
+      const id = target.getAttribute("data-select-bellows");
+      if (HB.actions) HB.actions.selectBellows(id);
+    }
   }
 
   HB.ui = {
     init() {
       overlayEl = document.getElementById("ui-overlay");
       lastRenderSignature = "";
+      if (overlayEl) {
+        overlayEl.addEventListener("click", handleOverlayClick);
+      }
     },
     render(state) {
       if (!overlayEl) {
@@ -355,13 +323,10 @@
 
       if (state.screen === "title") {
         overlayEl.innerHTML = renderTitleScreen(state);
-        bindTitleEvents(state);
       } else if (state.screen === "playing") {
         overlayEl.innerHTML = renderPlayScreen(state);
-        bindPlayEvents(state);
       } else if (state.screen === "win" || state.screen === "lose") {
         overlayEl.innerHTML = renderEndScreen(state);
-        bindEndEvents(state);
       } else {
         overlayEl.innerHTML = "";
       }
