@@ -139,14 +139,13 @@
   }
 
   function updateHearths(state, dt) {
+    const ambientTemp = 32;
     state.hearths.forEach((hearth) => {
-      // Gradual ambient heat loss
-      const cooling = (hearth.ambientCooling || 5) * 0.35;
-      // Sum active airflow from connected paths
+      const cooling = (hearth.temp - ambientTemp) * (hearth.coolingRate || 0.065);
       let incomingHeat = 0;
       state.airPaths.forEach((path) => {
         if (path.toId === hearth.id) {
-          incomingHeat += (path.activeFlow || 0) * 8.5;
+          incomingHeat += (path.activeFlow || 0) * 5.2;
         }
       });
 

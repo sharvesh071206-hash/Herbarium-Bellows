@@ -14,12 +14,12 @@
           id: "B1",
           label: "West Fern Bellows",
           number: 1,
-          x: 350,
-          y: 210,
+          x: 370,
+          y: 205,
           pressure: 55,
           directionIndex: 0,
           directions: [
-            { label: "North Hearth", angle: -0.15, pathId: "P1" },
+            { label: "Amber Crucible", angle: -0.04, pathId: "P1" },
             { label: "Vented (Idle)", angle: Math.PI * 0.5, pathId: null }
           ],
           flowerColor: "#f3c97a"
@@ -28,12 +28,12 @@
           id: "B2",
           label: "South Moss Bellows",
           number: 2,
-          x: 350,
-          y: 435,
-          pressure: 35,
+          x: 370,
+          y: 440,
+          pressure: 25,
           directionIndex: 1,
           directions: [
-            { label: "South Hearth", angle: 0.12, pathId: "P2" },
+            { label: "Orchid Kiln", angle: 0.02, pathId: "P2" },
             { label: "Vented (Idle)", angle: -Math.PI * 0.5, pathId: null }
           ],
           flowerColor: "#64cf8c"
@@ -43,31 +43,31 @@
         {
           id: "H1",
           label: "Amber Crucible",
-          x: 920,
+          x: 910,
           y: 195,
-          temp: 64,
+          temp: 74,
           minTemp: 68,
           maxTemp: 84,
-          ambientCooling: 5.5,
-          status: "cool",
+          coolingRate: 0.065,
+          status: "stable",
           pulse: 0
         },
         {
           id: "H2",
           label: "Orchid Kiln",
-          x: 920,
+          x: 910,
           y: 445,
-          temp: 58,
+          temp: 56,
           minTemp: 70,
           maxTemp: 86,
-          ambientCooling: 6.0,
+          coolingRate: 0.065,
           status: "cool",
           pulse: 0
         }
       ],
       airPaths: [
-        { id: "P1", fromId: "B1", toId: "H1", contamination: 0, activeFlow: 0.55 },
-        { id: "P2", fromId: "B2", toId: "H2", contamination: 0, activeFlow: 0 }
+        { id: "P1", fromId: "B1", toId: "H1", contamination: 0, activeFlow: 0.55, curveOffset: -24 },
+        { id: "P2", fromId: "B2", toId: "H2", contamination: 0, activeFlow: 0, curveOffset: 24 }
       ],
       sentries: [],
       spores: []
