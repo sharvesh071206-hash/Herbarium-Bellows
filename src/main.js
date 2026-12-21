@@ -8,7 +8,7 @@
   let lastTimestamp = 0;
 
   HB.startLevel = function startLevel(levelId) {
-    HB.state.currentLevelId = levelId;
+    HB.levels.load(levelId);
     HB.state.screen = "playing";
     HB.state.showControlsModal = false;
   };

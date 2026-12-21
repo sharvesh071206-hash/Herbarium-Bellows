@@ -85,6 +85,110 @@
     HB.THEME.drawGlassSheen(ctx, 18, 18, w - 36, h - 36);
   }
 
+  function drawBellows(ctx, state) {
+    const { colors } = HB.THEME;
+    state.bellows.forEach((b) => {
+      const isSelected = b.id === state.selectedBellowsId;
+      const dir = b.directions[b.directionIndex] || { angle: 0, label: "Idle", pathId: null };
+      const pulse = Math.sin(state.time * 3 + b.number) * 1.5;
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      // Selection halo
+      if (isSelected) {
+        ctx.strokeStyle = colors.brassBright;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 42 + pulse * 0.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Pressure arc gauge
+      ctx.strokeStyle = "rgba(178, 218, 192, 0.16)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.stroke();
+
+      const pressureFrac = Math.max(0, Math.min(1, b.pressure / 100));
+      ctx.strokeStyle = dir.pathId ? colors.forgeAmber : colors.coolTeal;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * pressureFrac);
+      ctx.stroke();
+
+      // Rotating brass nozzle
+      ctx.save();
+      ctx.rotate(dir.angle);
+      ctx.fillStyle = "#8a6228";
+      ctx.strokeStyle = colors.brassBright;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(14, -7, 26, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Direction tip chevron
+      ctx.fillStyle = dir.pathId ? colors.forgeAmber : "#7d9a89";
+      ctx.beginPath();
+      ctx.moveTo(45, 0);
+      ctx.lineTo(36, -6);
+      ctx.lineTo(36, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Bellows octagonal brass & botanical body
+      ctx.fillStyle = "#173327";
+      ctx.strokeStyle = isSelected ? colors.brassBright : colors.brass;
+      ctx.lineWidth = isSelected ? 2.5 : 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Accordion pleat rings
+      ctx.strokeStyle = "rgba(243, 201, 122, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 19, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Pressed-flora emblem in center
+      HB.THEME.drawPressedFlower(ctx, 0, 0, 13, 5, b.flowerColor || colors.brassBright, 0.85);
+
+      // Number badge
+      ctx.fillStyle = "#0b1a14";
+      ctx.strokeStyle = colors.brass;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(-20, -20, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = colors.textPrimary;
+      ctx.font = "700 11px 'Cascadia Mono', Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(b.number), -20, -19.5);
+
+      // Label & pressure readout
+      ctx.fillStyle = colors.textPrimary;
+      ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(b.label, 0, 50);
+
+      ctx.fillStyle = colors.brassBright;
+      ctx.font = "700 11px 'Cascadia Mono', Consolas, monospace";
+      ctx.fillText(`${Math.round(b.pressure)}% · ${dir.label}`, 0, 65);
+
+      ctx.restore();
+    });
+  }
+
   function drawGameplayConservatory(ctx, state) {
     const { CANVAS_WIDTH: w, CANVAS_HEIGHT: h } = HB.CONSTANTS;
     const { colors } = HB.THEME;
@@ -189,6 +293,7 @@
     ctx.restore();
 
     HB.THEME.drawGlassSheen(ctx, mapX, mapY, mapW, mapH);
+    drawBellows(ctx, state);
   }
 
   HB.renderer = {
