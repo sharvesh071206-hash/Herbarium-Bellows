@@ -188,6 +188,18 @@
       const focus = unsafeHearths[0];
       const action = focus.status === "cool" ? "too cool — add airflow" : "too hot — reduce pressure";
       state.hud.statusMessage = `${focus.label} is ${action} (${Math.round(focus.temp)}°C)`;
+
+      const unsafeRate = state.tutorial && state.tutorial.active && !state.tutorial.completed ? 0.35 : 1;
+      state.hud.unsafeTimer += dt * unsafeRate;
+      if (state.hud.unsafeTimer >= state.hud.unsafeLimit) {
+        state.loseReason = `${focus.label} remained outside its safe temperature range for too long.`;
+        state.screen = "lose";
+      }
+    }
+
+    if (state.screen === "playing" && state.hud.sentryAlert >= 100) {
+      state.loseReason = "A patrolling sentry reached full alert from bellows noise.";
+      state.screen = "lose";
     }
   }
 

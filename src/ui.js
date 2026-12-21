@@ -203,6 +203,7 @@
               <div class="meter-track small"><div class="meter-fill meter-violet" style="width:${Math.min(100, Math.round(state.hud.sporeActivity))}%"></div></div>
               <span class="mono-num hud-val">${hasSpores ? `${Math.round(state.hud.sporeActivity)}%` : "OFF"}</span>
             </div>
+            <button class="btn btn-compact" id="btn-restart-top">Restart</button>
             <button class="btn btn-compact" id="btn-back-title">Title</button>
           </div>
         </header>
@@ -245,7 +246,68 @@
     `;
   }
 
+  function renderEndScreen(state) {
+    const isWin = state.screen === "win";
+    const levelName = state.currentLevelId === 1 ? "Level 1 · Glasshouse Apothecary" : "Level 2 · Grand Iron & Orchid Wing";
+    const showNext = isWin && state.currentLevelId === 1;
+
+    return `
+      <div class="end-screen">
+        <div class="end-card glass-panel brass-panel">
+          <div class="end-badge ${isWin ? "win" : "lose"}">${isWin ? "CONSERVATORY STABILIZED" : "CONSERVATORY BREACHED"}</div>
+          <h2 class="title-serif end-heading">${isWin ? "Hearths Balanced" : "Regulation Failed"}</h2>
+          <p class="end-subtitle">${levelName}</p>
+          <p class="end-reason">
+            ${
+              isWin
+                ? "Every forge hearth held steady within its safe botanical range. The pressed flora and glasshouse conduits are secure."
+                : state.loseReason || "A conservatory threshold was exceeded."
+            }
+          </p>
+          <div class="title-actions">
+            ${showNext ? `<button class="btn btn-amber" id="btn-next-level">Play Level 2</button>` : ""}
+            <button class="btn ${showNext ? "" : "btn-amber"}" id="btn-restart-end">Restart Level</button>
+            <button class="btn" id="btn-title-end">Return to Title</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindEndEvents(state) {
+    const nextBtn = document.getElementById("btn-next-level");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (HB.startLevel) {
+          HB.startLevel(2);
+        }
+      });
+    }
+    const restartBtn = document.getElementById("btn-restart-end");
+    if (restartBtn) {
+      restartBtn.addEventListener("click", () => {
+        if (HB.startLevel) {
+          HB.startLevel(state.currentLevelId);
+        }
+      });
+    }
+    const titleBtn = document.getElementById("btn-title-end");
+    if (titleBtn) {
+      titleBtn.addEventListener("click", () => {
+        state.screen = "title";
+      });
+    }
+  }
+
   function bindPlayEvents(state) {
+    const restartTop = document.getElementById("btn-restart-top");
+    if (restartTop) {
+      restartTop.addEventListener("click", () => {
+        if (HB.startLevel) {
+          HB.startLevel(state.currentLevelId);
+        }
+      });
+    }
     const titleBtn = document.getElementById("btn-back-title");
     if (titleBtn) {
       titleBtn.addEventListener("click", () => {
@@ -297,6 +359,9 @@
       } else if (state.screen === "playing") {
         overlayEl.innerHTML = renderPlayScreen(state);
         bindPlayEvents(state);
+      } else if (state.screen === "win" || state.screen === "lose") {
+        overlayEl.innerHTML = renderEndScreen(state);
+        bindEndEvents(state);
       } else {
         overlayEl.innerHTML = "";
       }
