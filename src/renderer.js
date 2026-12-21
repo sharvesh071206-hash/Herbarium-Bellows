@@ -354,6 +354,22 @@
     });
   }
 
+  function drawFeedbackEvents(ctx, state) {
+    const { colors } = HB.THEME;
+    state.feedbackEvents.forEach((ev) => {
+      const progress = 1 - ev.ttl / 0.55;
+      const radius = 26 + progress * 34;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ev.ttl * 1.5);
+      ctx.strokeStyle = ev.type === "pulse" ? colors.forgeAmber : colors.brassBright;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(ev.x, ev.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
   function drawGameplayConservatory(ctx, state) {
     const { CANVAS_WIDTH: w, CANVAS_HEIGHT: h } = HB.CONSTANTS;
     const { colors } = HB.THEME;
@@ -461,6 +477,7 @@
     drawAirNetwork(ctx, state);
     drawHearths(ctx, state);
     drawBellows(ctx, state);
+    drawFeedbackEvents(ctx, state);
   }
 
   HB.renderer = {
