@@ -17,6 +17,7 @@
       alertState: state.hud.sentryState,
       spore: Math.round(state.hud.sporeActivity),
       stab: Math.round(state.hud.stabilityProgress),
+      statusMsg: state.hud.statusMessage,
       tutStep: state.tutorial ? `${state.tutorial.active}:${state.tutorial.stepIndex}:${state.tutorial.completed}` : "",
       hearths: state.hearths.map((h) => `${h.id}:${Math.round(h.temp)}:${h.status}`),
       bellows: state.bellows.map((b) => `${b.id}:${b.directionIndex}:${Math.round(b.pressure)}`)
@@ -208,6 +209,7 @@
 
         <aside class="side-panel glass-panel brass-panel">
           <div class="panel-title title-serif">Hearths &amp; Bellows</div>
+          ${state.hud.statusMessage ? `<div class="status-callout">${state.hud.statusMessage}</div>` : ""}
           ${warningBanner}
           <div class="panel-section">
             <div class="section-label">FORGE HEARTHS</div>

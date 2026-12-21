@@ -600,6 +600,16 @@ body {
   color: #e0c3ff;
 }
 
+.status-callout {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(100, 207, 140, 0.1);
+  border: 1px solid rgba(100, 207, 140, 0.3);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
 .tutorial-banner {
   position: absolute;
   top: 70px;

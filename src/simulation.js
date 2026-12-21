@@ -153,6 +153,44 @@
     }
   }
 
+  function updateObjectiveProgress(state, dt) {
+    if (!state.hearths || state.hearths.length === 0) {
+      return;
+    }
+    const unsafeHearths = state.hearths.filter((h) => h.status !== "stable");
+
+    if (unsafeHearths.length === 0) {
+      state.hud.stabilityElapsed = Math.min(
+        state.hud.stabilityRequiredSeconds,
+        state.hud.stabilityElapsed + dt
+      );
+      state.hud.unsafeTimer = Math.max(0, state.hud.unsafeTimer - dt * 1.4);
+      state.hud.stabilityProgress =
+        (state.hud.stabilityElapsed / state.hud.stabilityRequiredSeconds) * 100;
+      state.hud.statusMessage = `All hearths stable — holding (${Math.round(
+        state.hud.stabilityProgress
+      )}%)`;
+
+      if (state.hud.stabilityElapsed >= state.hud.stabilityRequiredSeconds) {
+        if (state.currentLevelId === 1) {
+          state.progress.level1Completed = true;
+        } else if (state.currentLevelId === 2) {
+          state.progress.level2Completed = true;
+        }
+        HB.saveProgress(state.progress);
+        state.screen = "win";
+      }
+    } else {
+      state.hud.stabilityElapsed = Math.max(0, state.hud.stabilityElapsed - dt * 0.25);
+      state.hud.stabilityProgress =
+        (state.hud.stabilityElapsed / state.hud.stabilityRequiredSeconds) * 100;
+
+      const focus = unsafeHearths[0];
+      const action = focus.status === "cool" ? "too cool — add airflow" : "too hot — reduce pressure";
+      state.hud.statusMessage = `${focus.label} is ${action} (${Math.round(focus.temp)}°C)`;
+    }
+  }
+
   function updateFeedbackEvents(state, dt) {
     state.feedbackEvents = state.feedbackEvents.filter((ev) => {
       ev.ttl -= dt;
@@ -188,6 +226,7 @@
       updateHearths(state, dt);
       updateSentries(state, dt);
       updateTutorial(state);
+      updateObjectiveProgress(state, dt);
       updateFeedbackEvents(state, dt);
     }
   };
