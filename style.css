@@ -599,3 +599,24 @@ body {
   border: 1px solid rgba(182, 124, 232, 0.55);
   color: #e0c3ff;
 }
+
+.tutorial-banner {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-25%);
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-color: rgba(243, 201, 122, 0.6);
+  z-index: 5;
+}
+
+.tutorial-banner code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(242, 169, 75, 0.18);
+  color: var(--amber-glow);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

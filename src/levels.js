@@ -110,6 +110,11 @@
       state.hud.unsafeLimit = def.unsafeLimit;
       state.loseReason = "";
       state.feedbackEvents = [];
+      state.tutorial = {
+        active: def.id === 1,
+        stepIndex: 0,
+        completed: false
+      };
     }
   };
 })(window);

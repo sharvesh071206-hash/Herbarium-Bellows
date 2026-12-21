@@ -462,6 +462,28 @@
     });
   }
 
+  function drawTutorialHighlight(ctx, state) {
+    if (!state.tutorial || !state.tutorial.active || state.tutorial.completed) {
+      return;
+    }
+    const step = state.tutorial.stepIndex;
+    const target =
+      step < 3
+        ? state.bellows.find((b) => b.id === "B2")
+        : state.hearths.find((h) => h.id === "H2");
+    if (!target) {
+      return;
+    }
+    const pulse = Math.sin(state.time * 5) * 5;
+    ctx.save();
+    ctx.strokeStyle = HB.THEME.colors.brassBright;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 48 + pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawFeedbackEvents(ctx, state) {
     const { colors } = HB.THEME;
     state.feedbackEvents.forEach((ev) => {
@@ -587,6 +609,7 @@
     drawBellows(ctx, state);
     drawSpores(ctx, state);
     drawSentries(ctx, state);
+    drawTutorialHighlight(ctx, state);
     drawFeedbackEvents(ctx, state);
   }
 

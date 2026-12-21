@@ -131,6 +131,28 @@
     state.hud.sporeActivity = Math.round(maxContam * 100);
   }
 
+  function updateTutorial(state) {
+    if (!state.tutorial || !state.tutorial.active || state.tutorial.completed) {
+      return;
+    }
+    const b2 = state.bellows.find((b) => b.id === "B2");
+    const h2 = state.hearths.find((h) => h.id === "H2");
+    if (!b2 || !h2) {
+      return;
+    }
+
+    const step = state.tutorial.stepIndex;
+    if (step === 0 && state.selectedBellowsId === "B2") {
+      state.tutorial.stepIndex = 1;
+    } else if (step === 1 && b2.directions[b2.directionIndex]?.pathId === "P2") {
+      state.tutorial.stepIndex = 2;
+    } else if (step === 2 && b2.pressure >= 50) {
+      state.tutorial.stepIndex = 3;
+    } else if (step === 3 && h2.status === "stable") {
+      state.tutorial.completed = true;
+    }
+  }
+
   function updateFeedbackEvents(state, dt) {
     state.feedbackEvents = state.feedbackEvents.filter((ev) => {
       ev.ttl -= dt;
@@ -165,6 +187,7 @@
       updateAirNetwork(state, dt);
       updateHearths(state, dt);
       updateSentries(state, dt);
+      updateTutorial(state);
       updateFeedbackEvents(state, dt);
     }
   };

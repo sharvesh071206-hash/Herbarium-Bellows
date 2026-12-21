@@ -17,6 +17,7 @@
       alertState: state.hud.sentryState,
       spore: Math.round(state.hud.sporeActivity),
       stab: Math.round(state.hud.stabilityProgress),
+      tutStep: state.tutorial ? `${state.tutorial.active}:${state.tutorial.stepIndex}:${state.tutorial.completed}` : "",
       hearths: state.hearths.map((h) => `${h.id}:${Math.round(h.temp)}:${h.status}`),
       bellows: state.bellows.map((b) => `${b.id}:${b.directionIndex}:${Math.round(b.pressure)}`)
     });
@@ -167,8 +168,20 @@
       warningBanner = `<div class="hud-warning spore">✦ Spores Choking Conduit (${state.hud.sporeActivity}%)</div>`;
     }
 
+    let tutorialHtml = "";
+    if (state.tutorial && state.tutorial.active && !state.tutorial.completed) {
+      const prompts = [
+        "Step 1/4: Click <strong>#2 South Moss Bellows</strong> (or press <code>2</code>) to select it.",
+        "Step 2/4: Rotate <strong>#2 Bellows</strong> (<code>Q</code> / <code>E</code>) to aim at <strong>Orchid Kiln</strong>.",
+        "Step 3/4: Apply pressure (<code>W</code> or <code>Space</code>) to raise <strong>#2 Bellows</strong> to 50%+.",
+        "Step 4/4: Watch <strong>Orchid Kiln</strong> warm into its target range (70°–86°C)!"
+      ];
+      tutorialHtml = `<div class="tutorial-banner glass-panel brass-panel">${prompts[state.tutorial.stepIndex] || ""}</div>`;
+    }
+
     return `
       <div class="play-layout">
+        ${tutorialHtml}
         <header class="top-bar glass-panel">
           <div class="top-left">
             <span class="level-pill">${levelTitle}</span>
