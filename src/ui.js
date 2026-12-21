@@ -11,7 +11,14 @@
       showControls: state.showControlsModal,
       l1: state.progress.level1Completed,
       l2: state.progress.level2Completed,
-      lvl: state.currentLevelId
+      lvl: state.currentLevelId,
+      sel: state.selectedBellowsId,
+      alert: Math.round(state.hud.sentryAlert),
+      alertState: state.hud.sentryState,
+      spore: Math.round(state.hud.sporeActivity),
+      stab: Math.round(state.hud.stabilityProgress),
+      hearths: state.hearths.map((h) => `${h.id}:${Math.round(h.temp)}:${h.status}`),
+      bellows: state.bellows.map((b) => `${b.id}:${b.directionIndex}:${Math.round(b.pressure)}`)
     });
   }
 
@@ -115,6 +122,93 @@
     });
   }
 
+  function renderPlayScreen(state) {
+    const selected = state.bellows.find((b) => b.id === state.selectedBellowsId) || null;
+    const levelTitle = state.currentLevelId === 1 ? "Level 1 · Glasshouse Apothecary" : "Level 2 · Grand Iron & Orchid Wing";
+
+    const hearthsHtml = state.hearths.length
+      ? state.hearths
+          .map(
+            (h) => `
+          <div class="hearth-row status-${h.status || "stable"}">
+            <div class="hearth-row-top">
+              <span class="hearth-name">${h.label}</span>
+              <span class="mono-num hearth-temp">${Math.round(h.temp)}°C</span>
+            </div>
+            <div class="hearth-range">Target ${h.minTemp}°–${h.maxTemp}°C · <strong>${(h.status || "stable").toUpperCase()}</strong></div>
+          </div>`
+          )
+          .join("")
+      : `<div class="empty-hint">Conservatory hearths initializing...</div>`;
+
+    return `
+      <div class="play-layout">
+        <header class="top-bar glass-panel">
+          <div class="top-left">
+            <span class="level-pill">${levelTitle}</span>
+            <div class="stability-group">
+              <span class="hud-label">Stability</span>
+              <div class="meter-track"><div class="meter-fill meter-emerald" style="width:${Math.min(100, Math.round(state.hud.stabilityProgress))}%"></div></div>
+              <span class="mono-num hud-val">${Math.round(state.hud.stabilityProgress)}%</span>
+            </div>
+          </div>
+          <div class="top-right">
+            <div class="indicator-pill sentry-${state.hud.sentryState}">
+              <span class="hud-label">Sentry Alert</span>
+              <div class="meter-track small"><div class="meter-fill meter-amber" style="width:${Math.min(100, Math.round(state.hud.sentryAlert))}%"></div></div>
+              <span class="mono-num hud-val">${Math.round(state.hud.sentryAlert)}%</span>
+            </div>
+            <div class="indicator-pill spore-pill">
+              <span class="hud-label">Spore Drift</span>
+              <div class="meter-track small"><div class="meter-fill meter-violet" style="width:${Math.min(100, Math.round(state.hud.sporeActivity))}%"></div></div>
+              <span class="mono-num hud-val">${Math.round(state.hud.sporeActivity)}%</span>
+            </div>
+            <button class="btn btn-compact" id="btn-back-title">Title</button>
+          </div>
+        </header>
+
+        <aside class="side-panel glass-panel brass-panel">
+          <div class="panel-title title-serif">Hearths &amp; Bellows</div>
+          <div class="panel-section">
+            <div class="section-label">FORGE HEARTHS</div>
+            <div class="hearth-list">${hearthsHtml}</div>
+          </div>
+          <div class="panel-section">
+            <div class="section-label">SELECTED BELLOWS</div>
+            ${
+              selected
+                ? `<div class="selected-box">
+                    <div class="selected-name">${selected.label}</div>
+                    <div class="selected-meta">Pressure: <span class="mono-num">${Math.round(selected.pressure)}%</span></div>
+                    <div class="selected-meta">Target: <span class="mono-num">${selected.currentTargetLabel || "—"}</span></div>
+                   </div>`
+                : `<div class="empty-hint">Click a bellows on the conservatory map to inspect and adjust it.</div>`
+            }
+          </div>
+        </aside>
+
+        <footer class="bottom-bar glass-panel">
+          <div class="controls-cluster">
+            <button class="btn btn-compact" id="btn-rot-left" ${selected ? "" : "disabled"}>Rotate Left (Q)</button>
+            <button class="btn btn-compact" id="btn-rot-right" ${selected ? "" : "disabled"}>Rotate Right (E)</button>
+            <button class="btn btn-compact" id="btn-press-down" ${selected ? "" : "disabled"}>Pressure - (S)</button>
+            <button class="btn btn-compact btn-amber" id="btn-press-up" ${selected ? "" : "disabled"}>Pressure + (W)</button>
+          </div>
+          <div class="bottom-hint">Click bellows or press 1–4 to select · Space to pulse air</div>
+        </footer>
+      </div>
+    `;
+  }
+
+  function bindPlayEvents(state) {
+    const titleBtn = document.getElementById("btn-back-title");
+    if (titleBtn) {
+      titleBtn.addEventListener("click", () => {
+        state.screen = "title";
+      });
+    }
+  }
+
   HB.ui = {
     init() {
       overlayEl = document.getElementById("ui-overlay");
@@ -133,6 +227,9 @@
       if (state.screen === "title") {
         overlayEl.innerHTML = renderTitleScreen(state);
         bindTitleEvents(state);
+      } else if (state.screen === "playing") {
+        overlayEl.innerHTML = renderPlayScreen(state);
+        bindPlayEvents(state);
       } else {
         overlayEl.innerHTML = "";
       }

@@ -7,6 +7,12 @@
   let ctx = null;
   let lastTimestamp = 0;
 
+  HB.startLevel = function startLevel(levelId) {
+    HB.state.currentLevelId = levelId;
+    HB.state.screen = "playing";
+    HB.state.showControlsModal = false;
+  };
+
   function tick(timestamp) {
     if (!lastTimestamp) {
       lastTimestamp = timestamp;
