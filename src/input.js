@@ -7,9 +7,19 @@
     return state.bellows.find((b) => b.id === state.selectedBellowsId) || null;
   }
 
-  function addNoise(state, amount) {
+  function addNoise(state, amount, bellows) {
     if (state.sentries && state.sentries.length > 0) {
-      state.hud.sentryAlert = Math.min(100, state.hud.sentryAlert + amount);
+      let proximityBonus = 0;
+      if (bellows) {
+        for (let i = 0; i < state.sentries.length; i++) {
+          const s = state.sentries[i];
+          if (Math.hypot(bellows.x - s.x, bellows.y - s.y) <= (s.hearingRadius || 125)) {
+            proximityBonus = 4;
+            break;
+          }
+        }
+      }
+      state.hud.sentryAlert = Math.min(100, state.hud.sentryAlert + amount + proximityBonus);
     }
   }
 
@@ -29,7 +39,7 @@
       const len = b.directions.length;
       b.directionIndex = (b.directionIndex + delta + len) % len;
       b.currentTargetLabel = b.directions[b.directionIndex].label;
-      addNoise(HB.state, 6);
+      addNoise(HB.state, 6, b);
       HB.state.feedbackEvents.push({
         type: "rotate",
         x: b.x,
@@ -44,7 +54,7 @@
         return;
       }
       b.pressure = Math.max(0, Math.min(100, b.pressure + delta));
-      addNoise(HB.state, Math.abs(delta) * 0.45);
+      addNoise(HB.state, Math.abs(delta) * 0.45, b);
       HB.state.feedbackEvents.push({
         type: "pressure",
         x: b.x,
@@ -60,7 +70,7 @@
       }
       b.pressure = Math.min(100, b.pressure + 12);
       b.pulseBoost = 0.35;
-      addNoise(HB.state, 10);
+      addNoise(HB.state, 10, b);
       HB.state.feedbackEvents.push({
         type: "pulse",
         x: b.x,

@@ -187,7 +187,10 @@
         { id: "S1", x: 430, y: 318, minX: 310, maxX: 640, dir: 1, speed: 54, hearingRadius: 125 },
         { id: "S2", x: 760, y: 318, minX: 520, maxX: 845, dir: -1, speed: 62, hearingRadius: 125 }
       ],
-      spores: []
+      spores: [
+        { id: "SP1", baseX: 640, baseY: 230, x: 640, y: 230, ampX: 165, ampY: 85, yFreq: 1.2, speed: 0.42, phase: 0.2, radius: 62 },
+        { id: "SP2", baseX: 670, baseY: 410, x: 670, y: 410, ampX: 155, ampY: 80, yFreq: 1.4, speed: 0.36, phase: 2.8, radius: 60 }
+      ]
     }
   };
 
