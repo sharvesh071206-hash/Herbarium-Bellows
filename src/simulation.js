@@ -210,6 +210,7 @@
       });
 
       const delta = (incomingHeat - cooling) * dt;
+      hearth.tempDelta = incomingHeat - cooling;
       hearth.temp = Math.max(25, Math.min(120, hearth.temp + delta));
       hearth.status = classifyHearth(hearth);
       hearth.pulse = Math.max(0, (hearth.pulse || 0) - dt * 2.5);

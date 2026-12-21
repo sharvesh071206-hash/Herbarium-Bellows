@@ -144,7 +144,7 @@
 
       // Directional flow particles
       const count = isActive ? 5 : 2;
-      const speed = isActive ? 0.35 + flow * 0.7 : 0.08;
+      const speed = (isActive ? 0.35 + flow * 0.7 : 0.08) * (1 - contam * 0.55);
       for (let i = 0; i < count; i++) {
         const t = ((state.time * speed + i / count) % 1);
         const pt = evalQuad(from, cp, to, t);
@@ -154,7 +154,12 @@
         ctx.save();
         ctx.translate(pt.x, pt.y);
         ctx.rotate(angle);
-        ctx.fillStyle = isActive ? colors.brassBright : "rgba(178, 218, 192, 0.3)";
+        ctx.fillStyle =
+          contam > 0.35
+            ? colors.sporeViolet
+            : isActive
+            ? colors.brassBright
+            : "rgba(178, 218, 192, 0.3)";
         ctx.beginPath();
         ctx.moveTo(5, 0);
         ctx.lineTo(-4, -3.5);
@@ -162,6 +167,22 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+      }
+
+      if (contam > 0.3) {
+        const mid = evalQuad(from, cp, to, 0.5);
+        ctx.fillStyle = "rgba(22, 12, 34, 0.85)";
+        ctx.strokeStyle = colors.sporeViolet;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(mid.x - 28, mid.y - 10, 56, 18, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e8d2ff";
+        ctx.font = "700 9px 'Cascadia Mono', Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("CHOKED", mid.x, mid.y - 0.5);
       }
       ctx.restore();
     });
@@ -221,6 +242,25 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(`${Math.round(h.temp)}°`, 0, 0);
+
+      // Trend indicator (warming / cooling)
+      if (Math.abs(h.tempDelta || 0) > 0.12) {
+        const rising = h.tempDelta > 0;
+        ctx.fillStyle = rising ? colors.forgeAmber : colors.coolTeal;
+        ctx.font = "700 11px 'Segoe UI', sans-serif";
+        ctx.fillText(rising ? "▲" : "▼", 24, -18);
+      }
+
+      // Airflow change pulse ring
+      if ((h.pulse || 0) > 0.05) {
+        ctx.strokeStyle = colors.brassBright;
+        ctx.globalAlpha = h.pulse * 0.7;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32 + (1 - h.pulse) * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       // Label & target range bar
       ctx.textBaseline = "alphabetic";
@@ -386,6 +426,17 @@
       ctx.arc(0, 0, s.hearingRadius || 120, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      if (alertState !== "calm") {
+        const ripple = ((state.time * 1.4) % 1) * (s.hearingRadius || 120);
+        ctx.strokeStyle = ringColor;
+        ctx.globalAlpha = (1 - ripple / (s.hearingRadius || 120)) * 0.45;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ripple, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       // Sentry automaton body
       ctx.fillStyle = "#20382e";
