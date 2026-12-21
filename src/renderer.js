@@ -111,13 +111,17 @@
       const cp = getPathControlPoint(from, to, path);
       const isSelectedSource = from.id === state.selectedBellowsId;
       const flow = path.activeFlow || 0;
+      const contam = path.contamination || 0;
       const isActive = flow > 0.02;
 
       ctx.save();
       // Outer glass conduit casing
-      ctx.strokeStyle = isSelectedSource
-        ? "rgba(243, 201, 122, 0.42)"
-        : "rgba(178, 218, 192, 0.2)";
+      ctx.strokeStyle =
+        contam > 0.2
+          ? `rgba(182, 124, 232, ${0.3 + contam * 0.45})`
+          : isSelectedSource
+          ? "rgba(243, 201, 122, 0.42)"
+          : "rgba(178, 218, 192, 0.2)";
       ctx.lineWidth = 10;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -126,9 +130,12 @@
       ctx.stroke();
 
       // Inner conduit core
-      ctx.strokeStyle = isActive
-        ? `rgba(239, 154, 62, ${0.32 + Math.min(0.55, flow * 0.55)})`
-        : "rgba(14, 34, 26, 0.85)";
+      ctx.strokeStyle =
+        contam > 0.35
+          ? `rgba(164, 104, 218, ${0.4 + contam * 0.45})`
+          : isActive
+          ? `rgba(239, 154, 62, ${0.32 + Math.min(0.55, flow * 0.55)})`
+          : "rgba(14, 34, 26, 0.85)";
       ctx.lineWidth = 5;
       ctx.beginPath();
       ctx.moveTo(from.x, from.y);
@@ -423,6 +430,38 @@
     });
   }
 
+  function drawSpores(ctx, state) {
+    const { colors } = HB.THEME;
+    if (!state.spores || state.spores.length === 0) {
+      return;
+    }
+    state.spores.forEach((sp, idx) => {
+      const r = sp.radius || 58;
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+
+      const cloud = ctx.createRadialGradient(0, 0, 8, 0, 0, r);
+      cloud.addColorStop(0, "rgba(182, 124, 232, 0.42)");
+      cloud.addColorStop(0.65, "rgba(138, 86, 192, 0.2)");
+      cloud.addColorStop(1, "rgba(138, 86, 192, 0)");
+      ctx.fillStyle = cloud;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 6; i++) {
+        const angle = state.time * 0.9 + idx + (i * Math.PI * 2) / 6;
+        const dist = r * 0.45 + Math.sin(state.time * 2 + i) * 8;
+        ctx.fillStyle = colors.sporeViolet;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * dist, Math.sin(angle) * dist, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
   function drawFeedbackEvents(ctx, state) {
     const { colors } = HB.THEME;
     state.feedbackEvents.forEach((ev) => {
@@ -546,6 +585,7 @@
     drawAirNetwork(ctx, state);
     drawHearths(ctx, state);
     drawBellows(ctx, state);
+    drawSpores(ctx, state);
     drawSentries(ctx, state);
     drawFeedbackEvents(ctx, state);
   }

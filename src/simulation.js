@@ -75,6 +75,62 @@
     }
   }
 
+  function updateSpores(state, dt) {
+    if (!state.spores || state.spores.length === 0) {
+      state.airPaths.forEach((p) => {
+        p.contamination = 0;
+      });
+      state.hud.sporeActivity = 0;
+      return;
+    }
+
+    state.spores.forEach((sp) => {
+      sp.phase = (sp.phase || 0) + (sp.speed || 0.45) * dt;
+      sp.x = sp.baseX + Math.cos(sp.phase) * (sp.ampX || 120);
+      sp.y = sp.baseY + Math.sin(sp.phase * (sp.yFreq || 1.3)) * (sp.ampY || 70);
+    });
+
+    let maxContam = 0;
+    state.airPaths.forEach((path) => {
+      const from = state.bellows.find((b) => b.id === path.fromId);
+      const to = state.hearths.find((h) => h.id === path.toId);
+      if (!from || !to) {
+        return;
+      }
+
+      const cpX = (from.x + to.x) * 0.5;
+      const cpY = (from.y + to.y) * 0.5 + (path.curveOffset || 0);
+      let hit = false;
+
+      for (let t = 0.25; t <= 0.75; t += 0.25) {
+        const u = 1 - t;
+        const px = u * u * from.x + 2 * u * t * cpX + t * t * to.x;
+        const py = u * u * from.y + 2 * u * t * cpY + t * t * to.y;
+        for (let i = 0; i < state.spores.length; i++) {
+          const sp = state.spores[i];
+          if (Math.hypot(px - sp.x, py - sp.y) <= (sp.radius || 58)) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) {
+          break;
+        }
+      }
+
+      if (hit) {
+        path.contamination = Math.min(1, (path.contamination || 0) + dt * 0.75);
+      } else {
+        path.contamination = Math.max(0, (path.contamination || 0) - dt * 0.3);
+      }
+      if (path.contamination > maxContam) {
+        maxContam = path.contamination;
+      }
+    });
+
+    state.hud.sporeActivity = Math.round(maxContam * 100);
+  }
+
   function updateFeedbackEvents(state, dt) {
     state.feedbackEvents = state.feedbackEvents.filter((ev) => {
       ev.ttl -= dt;
@@ -106,6 +162,7 @@
       if (state.screen !== "playing") {
         return;
       }
+      updateSpores(state, dt);
       updateAirNetwork(state, dt);
       updateHearths(state, dt);
       updateSentries(state, dt);
