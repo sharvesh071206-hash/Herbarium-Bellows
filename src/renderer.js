@@ -85,12 +85,118 @@
     HB.THEME.drawGlassSheen(ctx, 18, 18, w - 36, h - 36);
   }
 
+  function drawGameplayConservatory(ctx, state) {
+    const { CANVAS_WIDTH: w, CANVAS_HEIGHT: h } = HB.CONSTANTS;
+    const { colors } = HB.THEME;
+    const mapX = 242;
+    const mapY = 72;
+    const mapW = w - mapX - 18;
+    const mapH = h - mapY - 74;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Outer deep forest backdrop
+    ctx.fillStyle = colors.bgDeep;
+    ctx.fillRect(0, 0, w, h);
+
+    // Conservatory floor
+    const floorGrad = ctx.createRadialGradient(
+      mapX + mapW * 0.5,
+      mapY + mapH * 0.5,
+      30,
+      mapX + mapW * 0.5,
+      mapY + mapH * 0.5,
+      mapW * 0.7
+    );
+    floorGrad.addColorStop(0, "#153226");
+    floorGrad.addColorStop(1, "#0b1b14");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(mapX, mapY, mapW, mapH);
+
+    // Subtle botanical tile grid
+    ctx.save();
+    ctx.strokeStyle = "rgba(165, 210, 182, 0.06)";
+    ctx.lineWidth = 1;
+    for (let gx = mapX + 40; gx < mapX + mapW; gx += 48) {
+      ctx.beginPath();
+      ctx.moveTo(gx, mapY);
+      ctx.lineTo(gx, mapY + mapH);
+      ctx.stroke();
+    }
+    for (let gy = mapY + 40; gy < mapY + mapH; gy += 48) {
+      ctx.beginPath();
+      ctx.moveTo(mapX, gy);
+      ctx.lineTo(mapX + mapW, gy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Central stone walkway
+    const walkY = mapY + mapH * 0.5 - 32;
+    const walkH = 64;
+    ctx.save();
+    ctx.fillStyle = "rgba(30, 54, 44, 0.88)";
+    ctx.fillRect(mapX + 12, walkY, mapW - 24, walkH);
+    ctx.strokeStyle = "rgba(213, 162, 83, 0.32)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(mapX + 12, walkY, mapW - 24, walkH);
+
+    // Walkway flagstones
+    ctx.strokeStyle = "rgba(176, 218, 192, 0.12)";
+    for (let sx = mapX + 48; sx < mapX + mapW - 24; sx += 56) {
+      ctx.beginPath();
+      ctx.moveTo(sx, walkY + 4);
+      ctx.lineTo(sx, walkY + walkH - 4);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Perimeter botanical beds & machinery accents
+    ctx.save();
+    const planters = [
+      { x: mapX + 46, y: mapY + 26 },
+      { x: mapX + mapW - 46, y: mapY + 26 },
+      { x: mapX + 46, y: mapY + mapH - 26 },
+      { x: mapX + mapW - 46, y: mapY + mapH - 26 }
+    ];
+    planters.forEach((p, idx) => {
+      ctx.fillStyle = "rgba(22, 54, 40, 0.9)";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(213, 162, 83, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      HB.THEME.drawPressedFlower(ctx, p.x, p.y, 11, 5, idx % 2 === 0 ? colors.brassBright : colors.stableEmerald, 0.55);
+    });
+    ctx.restore();
+
+    // Glasshouse frame & soft glass reflection overlay
+    ctx.save();
+    ctx.strokeStyle = "rgba(178, 218, 192, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mapX, mapY, mapW, mapH);
+
+    // Overhead glass roof mullions
+    ctx.strokeStyle = "rgba(205, 238, 218, 0.08)";
+    ctx.lineWidth = 1.5;
+    for (let rx = mapX + 120; rx < mapX + mapW; rx += 160) {
+      ctx.beginPath();
+      ctx.moveTo(rx, mapY);
+      ctx.lineTo(rx - 40, mapY + mapH);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    HB.THEME.drawGlassSheen(ctx, mapX, mapY, mapW, mapH);
+  }
+
   HB.renderer = {
     render(ctx, state) {
       if (state.screen === "title") {
         drawTitleConservatory(ctx, state);
       } else {
-        drawTitleConservatory(ctx, state);
+        drawGameplayConservatory(ctx, state);
       }
     }
   };
