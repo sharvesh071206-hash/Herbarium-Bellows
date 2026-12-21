@@ -85,6 +85,96 @@
     HB.THEME.drawGlassSheen(ctx, 18, 18, w - 36, h - 36);
   }
 
+  function drawHearths(ctx, state) {
+    const { colors } = HB.THEME;
+    state.hearths.forEach((h) => {
+      const statusColor =
+        h.status === "cool"
+          ? colors.coolTeal
+          : h.status === "hot"
+          ? colors.hotCrimson
+          : colors.stableEmerald;
+
+      const glowAlpha =
+        h.status === "hot"
+          ? 0.45 + Math.sin(state.time * 7) * 0.14
+          : h.status === "stable"
+          ? 0.32 + Math.sin(state.time * 2.5) * 0.06
+          : 0.22;
+
+      ctx.save();
+      ctx.translate(h.x, h.y);
+
+      // Ambient furnace glow
+      const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 56);
+      glow.addColorStop(0, statusColor);
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = glowAlpha;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Forge hearth housing
+      ctx.fillStyle = "#162a21";
+      ctx.strokeStyle = statusColor;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner crucible core
+      ctx.fillStyle = statusColor;
+      ctx.globalAlpha = 0.26;
+      ctx.beginPath();
+      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Live temperature inside crucible
+      ctx.fillStyle = colors.textPrimary;
+      ctx.font = "700 15px 'Cascadia Mono', Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${Math.round(h.temp)}°`, 0, 0);
+
+      // Label & target range bar
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = colors.textPrimary;
+      ctx.font = "600 12px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText(h.label, 0, -40);
+
+      const barW = 92;
+      const barH = 7;
+      const barX = -barW / 2;
+      const barY = 39;
+
+      ctx.fillStyle = "rgba(8, 18, 14, 0.85)";
+      ctx.fillRect(barX, barY, barW, barH);
+
+      // Safe zone highlight (mapped 25..120°C)
+      const minFrac = Math.max(0, Math.min(1, (h.minTemp - 25) / 95));
+      const maxFrac = Math.max(0, Math.min(1, (h.maxTemp - 25) / 95));
+      ctx.fillStyle = "rgba(100, 207, 140, 0.42)";
+      ctx.fillRect(barX + barW * minFrac, barY, barW * (maxFrac - minFrac), barH);
+
+      // Current temp marker
+      const curFrac = Math.max(0, Math.min(1, (h.temp - 25) / 95));
+      ctx.fillStyle = statusColor;
+      ctx.fillRect(barX + barW * curFrac - 2, barY - 2, 4, barH + 4);
+
+      // Status text
+      const stateLabel = h.status === "hot" ? "TOO HOT" : h.status === "cool" ? "COOL" : "STABLE";
+      ctx.fillStyle = statusColor;
+      ctx.font = "700 10px 'Cascadia Mono', Consolas, monospace";
+      ctx.fillText(`${stateLabel} · ${h.minTemp}°-${h.maxTemp}°`, 0, 60);
+
+      ctx.restore();
+    });
+  }
+
   function drawBellows(ctx, state) {
     const { colors } = HB.THEME;
     state.bellows.forEach((b) => {
@@ -293,6 +383,7 @@
     ctx.restore();
 
     HB.THEME.drawGlassSheen(ctx, mapX, mapY, mapW, mapH);
+    drawHearths(ctx, state);
     drawBellows(ctx, state);
   }
 

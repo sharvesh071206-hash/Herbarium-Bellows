@@ -21,6 +21,9 @@
     lastTimestamp = timestamp;
 
     HB.state.time += dt;
+    if (HB.simulation) {
+      HB.simulation.update(HB.state, dt);
+    }
     HB.renderer.render(ctx, HB.state);
     HB.ui.render(HB.state);
     global.requestAnimationFrame(tick);
