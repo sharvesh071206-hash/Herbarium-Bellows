@@ -85,6 +85,81 @@
     HB.THEME.drawGlassSheen(ctx, 18, 18, w - 36, h - 36);
   }
 
+  function getPathControlPoint(from, to, path) {
+    const midX = (from.x + to.x) * 0.5;
+    const midY = (from.y + to.y) * 0.5 + (path.curveOffset || 0);
+    return { x: midX, y: midY };
+  }
+
+  function evalQuad(p0, p1, p2, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+      y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y
+    };
+  }
+
+  function drawAirNetwork(ctx, state) {
+    const { colors } = HB.THEME;
+    state.airPaths.forEach((path) => {
+      const from = state.bellows.find((b) => b.id === path.fromId);
+      const to = state.hearths.find((h) => h.id === path.toId);
+      if (!from || !to) {
+        return;
+      }
+
+      const cp = getPathControlPoint(from, to, path);
+      const isSelectedSource = from.id === state.selectedBellowsId;
+      const flow = path.activeFlow || 0;
+      const isActive = flow > 0.02;
+
+      ctx.save();
+      // Outer glass conduit casing
+      ctx.strokeStyle = isSelectedSource
+        ? "rgba(243, 201, 122, 0.42)"
+        : "rgba(178, 218, 192, 0.2)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.quadraticCurveTo(cp.x, cp.y, to.x, to.y);
+      ctx.stroke();
+
+      // Inner conduit core
+      ctx.strokeStyle = isActive
+        ? `rgba(239, 154, 62, ${0.32 + Math.min(0.55, flow * 0.55)})`
+        : "rgba(14, 34, 26, 0.85)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.quadraticCurveTo(cp.x, cp.y, to.x, to.y);
+      ctx.stroke();
+
+      // Directional flow particles
+      const count = isActive ? 5 : 2;
+      const speed = isActive ? 0.35 + flow * 0.7 : 0.08;
+      for (let i = 0; i < count; i++) {
+        const t = ((state.time * speed + i / count) % 1);
+        const pt = evalQuad(from, cp, to, t);
+        const ptNext = evalQuad(from, cp, to, Math.min(1, t + 0.02));
+        const angle = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x);
+
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(angle);
+        ctx.fillStyle = isActive ? colors.brassBright : "rgba(178, 218, 192, 0.3)";
+        ctx.beginPath();
+        ctx.moveTo(5, 0);
+        ctx.lineTo(-4, -3.5);
+        ctx.lineTo(-4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    });
+  }
+
   function drawHearths(ctx, state) {
     const { colors } = HB.THEME;
     state.hearths.forEach((h) => {
@@ -383,6 +458,7 @@
     ctx.restore();
 
     HB.THEME.drawGlassSheen(ctx, mapX, mapY, mapW, mapH);
+    drawAirNetwork(ctx, state);
     drawHearths(ctx, state);
     drawBellows(ctx, state);
   }
