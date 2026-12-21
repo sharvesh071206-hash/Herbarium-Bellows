@@ -76,11 +76,117 @@
       id: 2,
       name: "Grand Iron & Orchid Wing",
       stabilityRequiredSeconds: 14,
-      unsafeLimit: 18,
-      bellows: [],
-      hearths: [],
-      airPaths: [],
-      sentries: [],
+      unsafeLimit: 20,
+      bellows: [
+        {
+          id: "B1",
+          label: "North Fern Bellows",
+          number: 1,
+          x: 345,
+          y: 165,
+          pressure: 60,
+          directionIndex: 0,
+          directions: [
+            { label: "Crown Furnace", angle: -0.05, pathId: "P1" },
+            { label: "Orchid Boiler", angle: 0.42, pathId: "P2" },
+            { label: "Vented (Idle)", angle: Math.PI * 0.5, pathId: null }
+          ],
+          flowerColor: "#f3c97a"
+        },
+        {
+          id: "B2",
+          label: "West Briar Bellows",
+          number: 2,
+          x: 345,
+          y: 470,
+          pressure: 35,
+          directionIndex: 2,
+          directions: [
+            { label: "Resin Still", angle: 0.04, pathId: "P3" },
+            { label: "Orchid Boiler", angle: -0.45, pathId: "P4" },
+            { label: "Vented (Idle)", angle: -Math.PI * 0.5, pathId: null }
+          ],
+          flowerColor: "#64cf8c"
+        },
+        {
+          id: "B3",
+          label: "Mid-North Valve",
+          number: 3,
+          x: 615,
+          y: 165,
+          pressure: 45,
+          directionIndex: 1,
+          directions: [
+            { label: "Crown Furnace", angle: -0.05, pathId: "P5" },
+            { label: "Vented (Idle)", angle: Math.PI * 0.5, pathId: null }
+          ],
+          flowerColor: "#58b9d1"
+        },
+        {
+          id: "B4",
+          label: "Mid-South Valve",
+          number: 4,
+          x: 615,
+          y: 470,
+          pressure: 50,
+          directionIndex: 0,
+          directions: [
+            { label: "Resin Still", angle: 0.05, pathId: "P6" },
+            { label: "Vented (Idle)", angle: -Math.PI * 0.5, pathId: null }
+          ],
+          flowerColor: "#f2a94b"
+        }
+      ],
+      hearths: [
+        {
+          id: "H1",
+          label: "Crown Furnace",
+          x: 945,
+          y: 155,
+          temp: 75,
+          minTemp: 72,
+          maxTemp: 86,
+          coolingRate: 0.068,
+          status: "stable",
+          pulse: 0
+        },
+        {
+          id: "H2",
+          label: "Orchid Boiler",
+          x: 945,
+          y: 318,
+          temp: 58,
+          minTemp: 66,
+          maxTemp: 80,
+          coolingRate: 0.062,
+          status: "cool",
+          pulse: 0
+        },
+        {
+          id: "H3",
+          label: "Resin Still",
+          x: 945,
+          y: 482,
+          temp: 68,
+          minTemp: 74,
+          maxTemp: 88,
+          coolingRate: 0.068,
+          status: "cool",
+          pulse: 0
+        }
+      ],
+      airPaths: [
+        { id: "P1", fromId: "B1", toId: "H1", contamination: 0, activeFlow: 0.6, curveOffset: -36 },
+        { id: "P2", fromId: "B1", toId: "H2", contamination: 0, activeFlow: 0, curveOffset: -18 },
+        { id: "P3", fromId: "B2", toId: "H3", contamination: 0, activeFlow: 0, curveOffset: 36 },
+        { id: "P4", fromId: "B2", toId: "H2", contamination: 0, activeFlow: 0, curveOffset: 18 },
+        { id: "P5", fromId: "B3", toId: "H1", contamination: 0, activeFlow: 0, curveOffset: -12 },
+        { id: "P6", fromId: "B4", toId: "H3", contamination: 0, activeFlow: 0.5, curveOffset: 12 }
+      ],
+      sentries: [
+        { id: "S1", x: 430, y: 318, minX: 310, maxX: 640, dir: 1, speed: 54, hearingRadius: 125 },
+        { id: "S2", x: 760, y: 318, minX: 520, maxX: 845, dir: -1, speed: 62, hearingRadius: 125 }
+      ],
       spores: []
     }
   };
